@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -22,12 +24,20 @@ import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.Biotech
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.MedicalServices
 import androidx.compose.material.icons.filled.Payments
+import androidx.compose.material.icons.filled.PersonAdd
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
@@ -35,6 +45,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -43,8 +54,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import com.hmtc.app.data.MockData
 import com.hmtc.app.model.Appointment
+import com.hmtc.app.model.Doctor
 import com.hmtc.app.model.LabTestOrder
 import com.hmtc.app.model.TestOrderStatus
 import com.hmtc.app.ui.components.AppointmentCard
@@ -54,10 +68,13 @@ import com.hmtc.app.ui.components.TestOrderCard
 fun AdminDashboardScreen(
     appointments: List<Appointment>,
     labOrders: List<LabTestOrder>,
+    registeredDoctors: List<Doctor>,
     onUpdateTestStatus: (orderId: String, newStatus: TestOrderStatus) -> Unit,
+    onAddNewDoctor: (Doctor) -> Unit,
     onLogout: () -> Unit
 ) {
-    var selectedAdminTab by remember { mutableIntStateOf(0) }
+    var selectedAdminTab by remember { mutableIntStateOf(0) } // 0 = Appointments, 1 = Test Orders, 2 = Doctor Management & Analytics
+    var showAddDoctorDialog by remember { mutableStateOf(false) }
 
     val totalAppointments = appointments.size
     val totalLabOrders = labOrders.size
@@ -99,7 +116,7 @@ fun AdminDashboardScreen(
                             color = Color.White
                         )
                         Text(
-                            text = "System wide monitoring & dispatch",
+                            text = "System wide monitoring & doctor credentials",
                             style = MaterialTheme.typography.bodySmall,
                             color = Color.White.copy(alpha = 0.9f)
                         )
@@ -160,7 +177,7 @@ fun AdminDashboardScreen(
             Tab(
                 selected = selectedAdminTab == 2,
                 onClick = { selectedAdminTab = 2 },
-                text = { Text("Analytics", fontWeight = FontWeight.Bold) }
+                text = { Text("Doctors (${registeredDoctors.size})", fontWeight = FontWeight.Bold) }
             )
         }
 
@@ -209,14 +226,30 @@ fun AdminDashboardScreen(
 
                 2 -> {
                     item {
-                        Text(
-                            text = "Platform Growth & System History",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold
-                        )
+                        Row(
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = "Registered Doctors (${registeredDoctors.size})",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold
+                            )
+
+                            Button(
+                                onClick = { showAddDoctorDialog = true },
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+                            ) {
+                                Icon(Icons.Filled.PersonAdd, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text("Create Doctor")
+                            }
+                        }
                     }
 
-                    item {
+                    items(registeredDoctors) { doctor ->
                         Card(
                             shape = RoundedCornerShape(16.dp),
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -224,20 +257,164 @@ fun AdminDashboardScreen(
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(modifier = Modifier.padding(16.dp)) {
-                                Text(
-                                    text = "System Summary",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Spacer(modifier = Modifier.height(10.dp))
-                                AnalyticsRow(label = "Registered Doctors", value = "${MockData.doctors.size} Specialists")
-                                AnalyticsRow(label = "Lab Test Catalog", value = "${MockData.labTests.size} Active Tests")
-                                AnalyticsRow(label = "Doctor Consult Fee Volume", value = "$${appointments.sumOf { it.fee }.toInt()}")
-                                AnalyticsRow(label = "Lab Orders Volume", value = "$${labOrders.sumOf { it.totalAmount }.toInt()}")
-                                AnalyticsRow(label = "Total System Revenue", value = "$${totalRevenue.toInt()}")
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(
+                                        imageVector = Icons.Filled.MedicalServices,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(28.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(12.dp))
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(text = doctor.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                        Text(text = "Email: ${doctor.email}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                                        Text(text = "${doctor.categoryName} • ${doctor.hospital}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                }
                             }
                         }
                     }
+                }
+            }
+        }
+    }
+
+    if (showAddDoctorDialog) {
+        CreateDoctorDialog(
+            onDismiss = { showAddDoctorDialog = false },
+            onConfirmCreate = { newDoctor ->
+                onAddNewDoctor(newDoctor)
+                showAddDoctorDialog = false
+            }
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun CreateDoctorDialog(
+    onDismiss: () -> Unit,
+    onConfirmCreate: (Doctor) -> Unit
+) {
+    var doctorName by remember { mutableStateOf("") }
+    var doctorEmailUsername by remember { mutableStateOf("") }
+    var qualification by remember { mutableStateOf("MBBS, MD") }
+    var selectedCategory by remember { mutableStateOf(MockData.categories.first()) }
+    var hospitalName by remember { mutableStateOf("City Care Hospital") }
+    var feeAmount by remember { mutableStateOf("500") }
+
+    val fullEmail = "${if (doctorEmailUsername.isBlank()) "dr.new" else doctorEmailUsername.trim().lowercase()}@hmtcdoctor.com"
+
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = RoundedCornerShape(24.dp),
+            color = MaterialTheme.colorScheme.surface,
+            shadowElevation = 8.dp,
+            modifier = Modifier.fillMaxWidth().padding(16.dp)
+        ) {
+            Column(modifier = Modifier.padding(20.dp)) {
+                Row(
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(text = "Create Doctor Account", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    IconButton(onClick = onDismiss) {
+                        Icon(Icons.Filled.Close, contentDescription = "Close")
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                OutlinedTextField(
+                    value = doctorName,
+                    onValueChange = { doctorName = it },
+                    label = { Text("Doctor Full Name (e.g., Dr. Sarah)") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                OutlinedTextField(
+                    value = doctorEmailUsername,
+                    onValueChange = { doctorEmailUsername = it },
+                    label = { Text("Doctor Email Username") },
+                    placeholder = { Text("e.g. sarah.jenkins") },
+                    supportingText = { Text("Will create: $fullEmail", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(text = "Category Specialty:", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.padding(vertical = 4.dp)
+                ) {
+                    MockData.categories.forEach { cat ->
+                        FilterChip(
+                            selected = selectedCategory.id == cat.id,
+                            onClick = { selectedCategory = cat },
+                            label = { Text(cat.name, fontSize = 11.sp) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                            )
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                OutlinedTextField(
+                    value = hospitalName,
+                    onValueChange = { hospitalName = it },
+                    label = { Text("Hospital / Clinic") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                OutlinedTextField(
+                    value = feeAmount,
+                    onValueChange = { feeAmount = it },
+                    label = { Text("Consultation Fee ($)") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Button(
+                    onClick = {
+                        val name = if (doctorName.isBlank()) "Dr. New Specialist" else doctorName
+                        val fee = feeAmount.toDoubleOrNull() ?: 500.0
+                        val newDoc = Doctor(
+                            id = "doc_${System.currentTimeMillis() % 10000}",
+                            name = if (name.startsWith("Dr.")) name else "Dr. $name",
+                            email = fullEmail,
+                            categoryId = selectedCategory.id,
+                            categoryName = selectedCategory.name,
+                            qualification = qualification,
+                            experienceYears = 8,
+                            rating = 4.8,
+                            reviewsCount = 10,
+                            fee = fee,
+                            hospital = hospitalName,
+                            bio = "Experienced ${selectedCategory.name} specialist at $hospitalName.",
+                            availableDays = listOf("Mon", "Wed", "Fri"),
+                            availableSlots = listOf("09:00 AM", "11:00 AM", "02:00 PM", "04:00 PM")
+                        )
+                        onConfirmCreate(newDoc)
+                    },
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Register & Save Credentials", fontWeight = FontWeight.Bold)
                 }
             }
         }

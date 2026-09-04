@@ -6,6 +6,13 @@ enum class UserRole(val label: String, val description: String) {
     ADMIN("Admin", "Global system management & order dispatch")
 }
 
+data class UserAccount(
+    val email: String,
+    val name: String,
+    val role: UserRole,
+    val doctorId: String? = null
+)
+
 data class DoctorCategory(
     val id: String,
     val name: String,
@@ -17,6 +24,7 @@ data class DoctorCategory(
 data class Doctor(
     val id: String,
     val name: String,
+    val email: String,
     val categoryId: String,
     val categoryName: String,
     val qualification: String,

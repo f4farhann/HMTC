@@ -25,6 +25,7 @@ object MockData {
         Doctor(
             id = "doc_1",
             name = "Dr. Rajesh Kumar",
+            email = "rajesh.kumar@hmtcdoctor.com",
             categoryId = "cat_cardio",
             categoryName = "Cardiologist",
             qualification = "MBBS, MD, DM (Cardiology)",
@@ -40,6 +41,7 @@ object MockData {
         Doctor(
             id = "doc_2",
             name = "Dr. Sarah Jenkins",
+            email = "sarah.jenkins@hmtcdoctor.com",
             categoryId = "cat_ortho",
             categoryName = "Orthopedic",
             qualification = "MBBS, MS (Orthopedics)",
@@ -55,6 +57,7 @@ object MockData {
         Doctor(
             id = "doc_3",
             name = "Dr. Emily Vance",
+            email = "emily.vance@hmtcdoctor.com",
             categoryId = "cat_pedia",
             categoryName = "Pediatrician",
             qualification = "MBBS, DCH, MD (Pediatrics)",
@@ -70,6 +73,7 @@ object MockData {
         Doctor(
             id = "doc_4",
             name = "Dr. Michael Chang",
+            email = "michael.chang@hmtcdoctor.com",
             categoryId = "cat_gen",
             categoryName = "General Physician",
             qualification = "MBBS, MD (General Medicine)",
@@ -85,6 +89,7 @@ object MockData {
         Doctor(
             id = "doc_5",
             name = "Dr. Priya Sharma",
+            email = "priya.sharma@hmtcdoctor.com",
             categoryId = "cat_neuro",
             categoryName = "Neurologist",
             qualification = "MBBS, MD, DM (Neurology)",
@@ -100,6 +105,7 @@ object MockData {
         Doctor(
             id = "doc_6",
             name = "Dr. David Miller",
+            email = "david.miller@hmtcdoctor.com",
             categoryId = "cat_derma",
             categoryName = "Dermatologist",
             qualification = "MBBS, MD (Dermatology)",

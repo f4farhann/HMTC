@@ -46,10 +46,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.hmtc.app.model.Appointment
 import com.hmtc.app.model.AppointmentStatus
+import com.hmtc.app.model.Doctor
 import com.hmtc.app.ui.components.AppointmentCard
 
 @Composable
 fun DoctorDashboardScreen(
+    doctor: Doctor?,
     appointments: List<Appointment>,
     onAcceptAppointment: (String) -> Unit,
     onDenyAppointment: (String) -> Unit,
@@ -57,9 +59,19 @@ fun DoctorDashboardScreen(
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
 
-    val pendingRequests = appointments.filter { it.status == AppointmentStatus.PENDING }
-    val upcomingAppointments = appointments.filter { it.status == AppointmentStatus.ACCEPTED }
-    val historyAppointments = appointments.filter {
+    val doctorName = doctor?.name ?: "Dr. Healthcare Specialist"
+    val doctorSpecialty = doctor?.let { "${it.categoryName} • ${it.hospital}" } ?: "Specialist • City Medical Hospital"
+
+    // Filter appointments for this doctor if matching
+    val filteredAppointments = if (doctor != null) {
+        appointments.filter { it.doctorId == doctor.id || it.doctorName.equals(doctor.name, ignoreCase = true) }
+    } else {
+        appointments
+    }
+
+    val pendingRequests = filteredAppointments.filter { it.status == AppointmentStatus.PENDING }
+    val upcomingAppointments = filteredAppointments.filter { it.status == AppointmentStatus.ACCEPTED }
+    val historyAppointments = filteredAppointments.filter {
         it.status == AppointmentStatus.COMPLETED ||
                 it.status == AppointmentStatus.DENIED ||
                 it.status == AppointmentStatus.CANCELLED
@@ -90,18 +102,18 @@ fun DoctorDashboardScreen(
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Doctor Portal",
+                            text = "Doctor Portal Logged In",
                             style = MaterialTheme.typography.labelMedium,
                             color = Color.White.copy(alpha = 0.8f)
                         )
                         Text(
-                            text = "Dr. Rajesh Kumar",
+                            text = doctorName,
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                             color = Color.White
                         )
                         Text(
-                            text = "Cardiologist • City Heart Institute",
+                            text = doctorSpecialty,
                             style = MaterialTheme.typography.bodySmall,
                             color = Color.White.copy(alpha = 0.9f)
                         )
@@ -138,7 +150,7 @@ fun DoctorDashboardScreen(
                     )
                     StatBadge(
                         title = "Rating",
-                        value = "4.9 ★",
+                        value = "${doctor?.rating ?: 4.9} ★",
                         icon = Icons.Filled.Star,
                         containerColor = Color.White.copy(alpha = 0.2f),
                         modifier = Modifier.weight(1f)
@@ -178,7 +190,7 @@ fun DoctorDashboardScreen(
                 0 -> {
                     item {
                         Text(
-                            text = "Pending Appointment Requests",
+                            text = "Pending Patient Requests for $doctorName",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold
                         )
@@ -186,7 +198,7 @@ fun DoctorDashboardScreen(
 
                     if (pendingRequests.isEmpty()) {
                         item {
-                            EmptyStateCard(message = "No pending patient requests right now. All caught up!")
+                            EmptyStateCard(message = "No pending patient requests for $doctorName. All caught up!")
                         }
                     } else {
                         items(pendingRequests) { appointment ->
