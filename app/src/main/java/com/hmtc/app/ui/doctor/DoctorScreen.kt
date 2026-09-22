@@ -223,7 +223,7 @@ fun DoctorDashboardScreen(
 
                     if (upcomingAppointments.isEmpty()) {
                         item {
-                            EmptyStateCard(message = "No upcoming accepted appointments.")
+                           // EmptyStateCard(message = "No upcoming accepted appointments.")
                         }
                     } else {
                         items(upcomingAppointments) { appointment ->
