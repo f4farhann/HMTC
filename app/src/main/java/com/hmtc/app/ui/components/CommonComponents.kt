@@ -279,7 +279,7 @@ fun DoctorItemCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = "$${doctor.fee.toInt()}",
+                        text = "₹${doctor.fee.toInt()}",
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold
@@ -406,14 +406,14 @@ fun LabTestItemCard(
             ) {
                 Row(verticalAlignment = Alignment.Bottom) {
                     Text(
-                        text = "$${labTest.discountedPrice.toInt()}",
+                        text = "₹${labTest.discountedPrice.toInt()}",
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "$${labTest.originalPrice.toInt()}",
+                        text = "₹${labTest.originalPrice.toInt()}",
                         style = MaterialTheme.typography.bodyMedium.copy(textDecoration = TextDecoration.LineThrough),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -529,7 +529,7 @@ fun AppointmentCard(
                 }
 
                 Text(
-                    text = "$${appointment.fee.toInt()}",
+                    text = "₹${appointment.fee.toInt()}",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
@@ -646,7 +646,7 @@ fun TestOrderCard(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
-                    text = "Total Paid: $${order.totalAmount.toInt()}",
+                    text = "Total Paid: ₹${order.totalAmount.toInt()}",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.secondary
@@ -801,7 +801,7 @@ fun DoctorBookingDialog(
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Confirm Appointment ($${doctor.fee.toInt()})", fontWeight = FontWeight.Bold)
+                    Text("Confirm Appointment (₹${doctor.fee.toInt()})", fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -894,7 +894,7 @@ fun LabTestBookingBottomSheet(
                 Column {
                     Text(text = "Total Payable", style = MaterialTheme.typography.labelSmall)
                     Text(
-                        text = "$${labTest.discountedPrice.toInt()}",
+                        text = "₹${labTest.discountedPrice.toInt()}",
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.secondary,
                         fontWeight = FontWeight.Bold

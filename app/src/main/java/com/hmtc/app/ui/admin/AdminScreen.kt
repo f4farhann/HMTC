@@ -151,7 +151,7 @@ fun AdminDashboardScreen(
                     )
                     AdminMetricTile(
                         title = "Revenue",
-                        value = "$${totalRevenue.toInt()}",
+                        value = "₹${totalRevenue.toInt()}",
                         icon = Icons.Filled.Payments,
                         modifier = Modifier.weight(1f)
                     )
@@ -381,7 +381,7 @@ fun CreateDoctorDialog(
                 OutlinedTextField(
                     value = feeAmount,
                     onValueChange = { feeAmount = it },
-                    label = { Text("Consultation Fee ($)") },
+                    label = { Text("Consultation Fee (₹)") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )

@@ -257,7 +257,7 @@ fun UserHomeScreen(
                                         color = MaterialTheme.colorScheme.onSecondaryContainer
                                     )
                                     Text(
-                                        text = "Free home sample collection for orders over $50",
+                                        text = "Free home sample collection for orders over ₹500",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f)
                                     )
